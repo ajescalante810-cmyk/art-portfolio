@@ -5,67 +5,20 @@ description: "Get in touch with painter Alexander Escalante or subscribe to the 
 permalink: /contact/
 author_profile: false
 hide_pagination: true
+classes: ruled ruled--wide
 ---
 
-<style>
-.page__content a { color: #000 !important; }
-#page-title { display: none; }
-.page__content { text-align: center; }
-.page__content ul {
-  display: inline-block;
-  text-align: left;
-  margin: 0 auto;
-}
-.contact-heading { font-size: 2.5rem; margin-bottom: 1rem; }
+<style>#page-title { display: none; }</style>
 
-.newsletter-signup {
-  max-width: 400px;
-  margin: 2.5rem auto 0;
-  text-align: left;
-}
+<h1 class="contact-heading">Get in touch</h1>
 
-.newsletter-signup h3 {
-  text-align: center;
-  margin-bottom: 1rem;
-}
-
-.newsletter-signup label {
-  display: block;
-  margin-bottom: 0.5rem;
-}
-
-.newsletter-signup input[type="email"] {
-  width: 100%;
-  padding: 0.6rem;
-  margin-bottom: 1rem;
-  border: 1px solid #000;
-  font-size: 1rem;
-}
-
-.newsletter-signup button {
-  display: block;
-  width: 100%;
-  padding: 0.6rem;
-  background: #000;
-  color: #fff !important;
-  border: none;
-  cursor: pointer;
-  font-size: 1rem;
-}
-
-.newsletter-signup button:hover {
-  background: #333;
-}
-</style>
-
-<h2 class="contact-heading">Get in touch:</h2>
-
-- Email: [alexanderescalanteart@gmail.com](mailto:alexanderescalanteart@gmail.com)
-- Instagram: [@alexanderescalante.art](https://www.instagram.com/alexanderescalante.art)
-- YouTube: [@alexanderescalanteart](https://youtube.com/@alexanderescalanteart)
-
-<div class="newsletter-signup">
-  <h3>Subscribe to the newsletter</h3>
+<div class="rows">
+  <a class="row" href="mailto:alexanderescalanteart@gmail.com"><span class="row__label">Email</span><span>alexanderescalanteart@gmail.com</span></a>
+  <a class="row" href="https://www.instagram.com/alexanderescalante.art"><span class="row__label">Instagram</span><span>@alexanderescalante.art</span></a>
+  <a class="row" href="https://youtube.com/@alexanderescalanteart"><span class="row__label">YouTube</span><span>@alexanderescalanteart</span></a>
+  <div class="row row--form">
+  <h2 class="row__label">Subscribe to the newsletter</h2>
+  <div class="newsletter-signup">
   <form action="https://alexanderescalante.us6.list-manage.com/subscribe/post?u=e742a58b9f2c3e47c45fff441&amp;id=baa34c20f4&amp;f_id=00c533e3f0" method="post" name="mc-embedded-subscribe-form" target="_blank" rel="noopener" novalidate>
     <label for="mce-EMAIL">Email Address</label>
     <input type="email" name="EMAIL" id="mce-EMAIL" placeholder="you@example.com" required>
@@ -74,4 +27,6 @@ hide_pagination: true
     </div>
     <button type="submit" name="subscribe">Subscribe</button>
   </form>
+  </div>
+  </div>
 </div>

@@ -5,20 +5,11 @@ description: "Biography of painter Alexander (AJ) Escalante, whose large-scale o
 permalink: /about/
 author_profile: false
 hide_pagination: true
+classes: ruled ruled--split
 ---
 
 <style>
 #page-title { display: none; }
-.page__content > *:not(style):not(script) {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
-}
-.page__content > *.cv-fade-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 .page__content {
   position: relative;
 }
@@ -58,20 +49,5 @@ Escalante is completing a double major in Studio Art and Neuroscience at Connect
 
 In 2026, he was Curatorial Director of _Thresholds_, an exhibition of Connecticut College student work at Hygienic Art Galleries in New London, which also included his own work. He received the Marguerite Hanson Art Grant in 2026 and the Salvator Stephen Figliomeni Memorial Art Award in 2025.
 {: .frozen-text }
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  var els = document.querySelectorAll('.page__content > *:not(style):not(script)');
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('cv-fade-visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.1 });
-  els.forEach(function (el) { observer.observe(el); });
-});
-</script>
 
 {% include drag-editor.html %}

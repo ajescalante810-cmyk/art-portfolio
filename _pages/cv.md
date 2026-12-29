@@ -5,20 +5,11 @@ description: "Education, exhibitions, awards, and press for painter Alexander (A
 permalink: /cv/
 author_profile: false
 hide_pagination: true
+classes: ruled ruled--split
 ---
 
 <style>
 #page-title { display: none; }
-.page__content > *:not(style):not(script) {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
-}
-.page__content > *.cv-fade-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 .page__content {
   position: relative;
 }
@@ -123,20 +114,5 @@ hide_pagination: true
 - 2027 — Senior Art Major Thesis Exhibition, Cummings Art Center Gallery, New London, CT
 - 2027 — Artist and Curator: All-Student Show, Cummings Art Center Gallery, New London, CT
 {: .frozen-text }
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  var els = document.querySelectorAll('.page__content > *:not(style):not(script)');
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('cv-fade-visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.1 });
-  els.forEach(function (el) { observer.observe(el); });
-});
-</script>
 
 {% include drag-editor.html %}

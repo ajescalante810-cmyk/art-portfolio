@@ -264,28 +264,6 @@ body.edit-mode .page__content > * {
   color: #767676;
 }
 
-.paintings-years {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  text-align: center;
-  min-height: 60vh;
-}
-
-.paintings-years__link {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-weight: 700;
-  font-size: 2rem;
-  text-decoration: none;
-  color: #000 !important;
-}
-
-.paintings-years__link:hover {
-  text-decoration: underline;
-}
-
 .pagination--pager {
   color: #000 !important;
 }
@@ -641,5 +619,317 @@ body {
   .is-live .wall__art,
   .paintings-grid__frame img {
     transition: none;
+  }
+}
+
+/* ---------- Ruled pages: lines draw, then content fades in ---------- */
+
+.ruled {
+  --line: rgba(22, 22, 20, 0.45);
+  --draw: cubic-bezier(0.65, 0, 0.35, 1);
+  --down: 0.05s;    /* when vertical lines start */
+  --across: 0.3s;   /* when horizontal lines start */
+  --arrive: 0.8s;   /* when content fades in */
+}
+
+.ruled.is-opened {
+  --down: 0s;
+  --across: 0s;
+  --arrive: 0.25s;
+}
+
+@keyframes draw-across { from { transform: scaleX(0); } }
+@keyframes draw-down { from { transform: scaleY(0); } }
+@keyframes arrive { from { opacity: 0; } }
+
+/* Every line is a 1px pseudo-element, so it can be drawn separately from its content. */
+.ruled .row::before,
+.ruled .rows::after,
+.ruled--wide .contact-heading::after,
+.ruled--wide #page-title::after,
+.ruled--split .page__content h1::after,
+.ruled--split .page__content h2::before,
+.ruled--split .page__content::before {
+  content: "";
+  position: absolute;
+  background: var(--line);
+  pointer-events: none;
+}
+
+.ruled .row,
+.ruled .rows,
+.ruled .contact-heading,
+.ruled #page-title,
+.ruled--split .page__content h1,
+.ruled--split .page__content h2 {
+  position: relative;
+}
+
+.ruled .row::before,
+.ruled .rows::after,
+.ruled .contact-heading::after,
+.ruled #page-title::after,
+.ruled--split .page__content h1::after,
+.ruled--split .page__content h2::before {
+  left: 0;
+  right: 0;
+  height: 1px;
+  transform-origin: 0 0;
+}
+
+.js .ruled .is-seen.row::before,
+.js .ruled .is-seen .rows::after,
+.js .ruled .is-seen.contact-heading::after,
+.js .ruled #page-title.is-seen::after,
+.js .ruled--split .page__content h1.is-seen::after,
+.js .ruled--split .page__content h2.is-seen::before {
+  animation: draw-across 0.55s var(--draw) var(--across) backwards;
+}
+
+/* Content waits, invisible, until its lines are in place. */
+.js .ruled .row > *,
+.js .ruled .paintings-grid > *,
+.js .ruled--split .page__content > :not(style):not(script):not(h1):not(h2) {
+  opacity: 0;
+}
+
+.js .ruled .row.is-seen > *,
+.js .ruled .paintings-grid > .is-seen,
+.js .ruled--split .page__content > .is-seen:not(h1):not(h2) {
+  opacity: 1;
+  transition: none;
+  animation: arrive 0.45s ease-out var(--arrive) backwards;
+}
+
+/* Headings carry a line themselves, so their text fades by colour instead. */
+@keyframes ink { from { color: transparent; } }
+
+.js .ruled .page__content h1:not(.is-seen),
+.js .ruled--split .page__content h2:not(.is-seen),
+.js .ruled #page-title:not(.is-seen) {
+  visibility: hidden;
+}
+
+.js .ruled .page__content h1.is-seen,
+.js .ruled--split .page__content h2.is-seen,
+.js .ruled #page-title.is-seen {
+  transition: none;
+  animation: ink 0.45s ease-out var(--arrive) backwards;
+}
+
+/* Full-width pages: Paintings and Contact */
+.ruled--wide #main {
+  max-width: none;
+  padding: 0 1.5rem;
+}
+
+.ruled--wide .page {
+  float: none;
+  width: 100%;
+  padding: 0;
+}
+
+.ruled--wide .page__content,
+.ruled--wide .page__inner-wrap {
+  float: none;
+  width: 100%;
+}
+
+.ruled--wide #page-title,
+.ruled .contact-heading {
+  margin: 0;
+  padding: 1rem 0 1.25rem;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.ruled--wide #page-title::after {
+  bottom: 0;
+}
+
+.ruled .contact-heading::after {
+  content: none;
+}
+
+.ruled--wide .paintings-grid {
+  margin-top: 2rem;
+}
+
+.rows {
+  margin: 0 0 4rem;
+}
+
+.rows::after {
+  bottom: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) 3fr;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding: 1.1rem 0;
+  color: var(--ink) !important;
+  font-size: 1.1rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.row::before {
+  top: 0;
+}
+
+.row--big {
+  grid-template-columns: 1fr auto;
+  padding: 1rem 0 1.1rem;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.row__aside {
+  font-size: 0.9rem;
+  letter-spacing: 0;
+}
+
+.row > span:first-child {
+  transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+a.row:hover > span:first-child,
+a.row:focus-visible > span:first-child {
+  translate: 0.75rem 0;
+}
+
+a.row:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.row--form {
+  align-items: start;
+  padding: 1.5rem 0 2.5rem;
+}
+
+.ruled .page__content h2.row__label {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.1rem;
+}
+
+.newsletter-signup {
+  max-width: 420px;
+}
+
+.newsletter-signup form {
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.newsletter-signup input[type="email"] {
+  width: 100%;
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.newsletter-signup button {
+  width: 100%;
+  padding: 0.7rem;
+  border: 0;
+  background: var(--ink);
+  color: var(--wall) !important;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* Picture-and-text pages: About and CV */
+.ruled--split .page__content h1::after {
+  bottom: -0.6rem;
+}
+
+.ruled--split .page__content h2 {
+  padding: 1rem 0 0;
+  border: 0;
+}
+
+.ruled--split .page__content h2::before {
+  top: 0;
+}
+
+/* The title already has a line under it. */
+.ruled--split .page__content h1 + h2::before {
+  content: none;
+}
+
+.ruled--split .page__content h1 {
+  margin-bottom: 1.6rem;
+}
+
+.ruled--split .page__content h1 + h2 {
+  margin-top: 0;
+}
+
+@media (min-width: 1367px) {
+  /* On laptop-sized windows, nudge the page right so the picture is not cut off. */
+  .ruled--split .page__content {
+    left: max(0px, calc(797px - 50vw));
+  }
+
+  .ruled--split .page__content h1::after {
+    left: -470px;
+  }
+
+  .ruled--split .page__content h2::before {
+    left: -27px;
+  }
+
+  .ruled--split .page__content::before {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    transform-origin: 0 0;
+  }
+
+  .js .ruled--split .page__content.is-seen::before {
+    animation: draw-down 0.6s var(--draw) var(--down) backwards;
+  }
+}
+
+@media (max-width: 640px) {
+  .ruled--wide #main {
+    padding: 0 1rem;
+  }
+
+  .row:not(.row--big) {
+    grid-template-columns: 1fr;
+  }
+
+  .row:not(.row--form):not(.row--big) .row__label {
+    font-size: 0.8rem;
+  }
+}
+
+.js .ruled.edit-mode .page__content > * {
+  opacity: 1 !important;
+  visibility: visible !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .ruled *,
+  .js .ruled *::before,
+  .js .ruled *::after {
+    animation: none !important;
   }
 }
