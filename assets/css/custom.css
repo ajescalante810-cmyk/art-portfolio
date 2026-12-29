@@ -283,6 +283,30 @@ body {
 
 .page__footer {
   background: none;
+  text-align: center;
+}
+
+.page__footer footer {
+  max-width: none;
+  margin: 2rem 0 0;
+  padding: 0 1.5rem 2rem;
+}
+
+.page__footer-follow ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0;
+}
+
+.page__footer-follow li {
+  margin: 0;
+  padding: 0 0.5rem;
+}
+
+/* The site-wide font rule breaks this icon into an empty box. */
+.page__footer-follow i {
+  display: none;
 }
 
 .site-bar {
