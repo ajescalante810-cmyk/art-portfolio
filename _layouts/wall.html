@@ -9,7 +9,7 @@
     <main>
       <h1 class="wall-sr">Paintings by {{ site.title }}</h1>
       {% assign pieces = site.gallery | sort: 'order' | reverse %}
-      <div class="wall" id="wall">
+      <div class="wall" id="wall"><div class="wall__sheet" id="wall-sheet">
         {%- for piece in pieces -%}
           {%- assign slug = piece.path | split: '/' | last | remove: '.md' -%}
           {%- assign cut = site.data.wall[slug] -%}
@@ -19,11 +19,14 @@
             {%- assign src = piece.header.teaser -%}
           {%- endif %}
           <a class="wall__piece" href="{{ piece.url | relative_url }}" data-title="{{ piece.title | escape }}" data-year="{{ piece.year }}" data-size="{{ piece.dimensions | escape }}"{% if piece.wall_inches %} data-inches="{{ piece.wall_inches }}"{% endif %}{% if cut %} data-w="{{ cut.w }}" data-h="{{ cut.h }}"{% endif %}>
-            <img src="{{ src | relative_url }}" alt="{{ piece.title | escape }}, {{ piece.year }}"{% if cut %} width="{{ cut.w }}" height="{{ cut.h }}"{% endif %} decoding="async">
+            <span class="wall__art">
+              {%- if cut.s %}<img class="wall__shadow" src="{{ '/assets/wall/shadow/' | append: slug | append: '.webp' | relative_url }}" alt="" style="left:{{ cut.s[0] }}%;top:{{ cut.s[1] }}%;width:{{ cut.s[2] }}%;height:{{ cut.s[3] }}%">{% endif -%}
+              <img class="wall__img" src="{{ src | relative_url }}" alt="{{ piece.title | escape }}, {{ piece.year }}"{% if cut %} width="{{ cut.w }}" height="{{ cut.h }}"{% endif %} decoding="async">
+            </span>
             <span class="wall__caption" aria-hidden="true">{{ piece.title }}, {{ piece.year }}</span>
           </a>
         {%- endfor %}
-      </div>
+      </div></div>
       <div class="wall-label" id="wall-label" aria-hidden="true"></div>
       <div class="wall-ui">
         <div class="wall-scale" id="wall-scale" aria-hidden="true"><span></span><i></i></div>

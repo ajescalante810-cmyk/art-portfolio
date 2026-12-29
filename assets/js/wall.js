@@ -50,89 +50,113 @@
   for (var tries = 0; !arrange() && tries < 40; tries++) { TW *= 1.02; TH *= 1.02; }
 
   // ---- camera --------------------------------------------------------------
+  // Paintings sit still on one big sheet and only the sheet moves, so a frame costs one
+  // style change. A painting is repositioned only when it wraps round to the far side.
+  var sheet = document.getElementById('wall-sheet');
   var vw, vh, base, zoom = 1, minZoom, maxZoom = 3;
-  var cam = { x: pieces[0].x, y: pieces[0].y }, vel = { x: 0, y: 0 }, goal = null, zoomGoal = null, raf = 0;
+  var laid = 0;                                    // scale the sheet is currently laid out at
+  var cam = { x: pieces[0].x, y: pieces[0].y };    // where we are
+  var aim = { x: cam.x, y: cam.y };                // where we are gliding to
+  var mid = { x: cam.x, y: cam.y };                // follows aim; cam follows it, so moves start and stop softly
+  var ease = 90, zoomGoal = null, raf = 0, then = 0, moving = false;
   function scale() { return base * zoom; }
+  function clampZoom(z) { return Math.max(minZoom, Math.min(maxZoom, z)); }
   function measure() {
     vw = wall.clientWidth; vh = wall.clientHeight;
     base = Math.max(vw / 300, vh / 220);
     // Never zoom out so far that the same painting would be visible twice.
     minZoom = Math.min(1, Math.max(vw / (TW - maxW), vh / (TH - maxH)) / base);
-    zoom = Math.max(minZoom, Math.min(maxZoom, zoom));
+    zoom = clampZoom(zoom);
   }
-  function draw() {
-    var s = scale();
+  function lay() {
+    // Re-draw every painting sharply at the current zoom.
+    laid = scale();
     pieces.forEach(function (p) {
-      var x = vw / 2 + wrap(p.x - cam.x, TW) * s - p.w * s / 2;
-      var y = vh / 2 + wrap(p.y - cam.y, TH) * s - p.h * s / 2;
-      if (p.s !== s) { p.el.style.width = p.w * s + 'px'; p.el.style.height = p.h * s + 'px'; p.s = s; }
-      p.el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)';
+      p.el.style.width = p.w * laid + 'px'; p.el.style.height = p.h * laid + 'px'; p.kx = null;
     });
-    var feet = [1, 2, 3, 5, 10].filter(function (f) { return f * 12 * s <= 130; }).pop() || 1;
-    ruler.lastElementChild.style.width = feet * 12 * s + 'px';
+    var feet = [1, 2, 3, 5, 10].filter(function (f) { return f * 12 * laid <= 130; }).pop() || 1;
+    ruler.lastElementChild.style.width = feet * 12 * laid + 'px';
     ruler.firstElementChild.textContent = feet + ' ft';
   }
-  function tick() {
-    raf = 0;
-    var more = false;
-    if (goal) {
-      var dx = wrap(goal.x - cam.x, TW), dy = wrap(goal.y - cam.y, TH);
-      cam.x += dx * 0.12; cam.y += dy * 0.12;
-      if (Math.abs(dx) + Math.abs(dy) > 0.05) more = true; else goal = null;
-    } else if (!down.size && Math.abs(vel.x) + Math.abs(vel.y) > 0.01) {
-      cam.x += vel.x; cam.y += vel.y; vel.x *= 0.94; vel.y *= 0.94; more = true;
+  function draw() {
+    var s = scale(), dpr = window.devicePixelRatio || 1;
+    var x = vw / 2 - cam.x * s, y = vh / 2 - cam.y * s;
+    if (!moving) { x = Math.round(x * dpr) / dpr; y = Math.round(y * dpr) / dpr; }
+    for (var i = 0; i < pieces.length; i++) {
+      var p = pieces[i], kx = Math.round((cam.x - p.x) / TW), ky = Math.round((cam.y - p.y) / TH);
+      if (kx === p.kx && ky === p.ky) continue;
+      p.kx = kx; p.ky = ky;
+      p.el.style.transform = 'translate3d(' + Math.round((p.x + kx * TW - p.w / 2) * laid) + 'px,' +
+        Math.round((p.y + ky * TH - p.h / 2) * laid) + 'px,0)';
     }
-    if (zoomGoal) {
-      var step = (zoomGoal.z - zoom) * 0.18;
-      if (Math.abs(step) < 0.0005) { step = zoomGoal.z - zoom; }
-      zoomAt(zoomGoal.x, zoomGoal.y, zoom + step);
-      if (zoom === zoomGoal.z) zoomGoal = null; else more = true;
-    }
-    draw();
-    if (more) wake();
+    sheet.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + s / laid + ')';
   }
-  function wake() { if (!raf) raf = requestAnimationFrame(tick); }
+  function tick(now) {
+    raf = 0;
+    var dt = then ? Math.min(50, now - then) : 16; then = now;
+    if (zoomGoal) {
+      var z = zoom + (zoomGoal.z - zoom) * (1 - Math.exp(-dt / 90));
+      if (Math.abs(zoomGoal.z - z) < 0.002) z = zoomGoal.z;
+      zoomAt(zoomGoal.x, zoomGoal.y, z);
+      if (z === zoomGoal.z) zoomGoal = null;
+    }
+    var k = calm ? 1 : 1 - Math.exp(-dt / ease);
+    mid.x += (aim.x - mid.x) * k; mid.y += (aim.y - mid.y) * k;
+    cam.x += (mid.x - cam.x) * k; cam.y += (mid.y - cam.y) * k;
+    if (zoomGoal || down.size || (Math.abs(aim.x - cam.x) + Math.abs(aim.y - cam.y)) * scale() > 0.4) {
+      draw(); raf = requestAnimationFrame(tick);
+    } else rest();
+  }
+  function wake() {
+    if (!moving) { moving = true; wall.classList.add('is-moving'); label.classList.remove('is-on'); }
+    if (!raf) { then = 0; raf = requestAnimationFrame(tick); }
+  }
+  function rest() {
+    cam.x = mid.x = aim.x; cam.y = mid.y = aim.y; moving = false;
+    if (laid !== scale()) lay();
+    draw();
+    wall.classList.remove('is-moving');
+    if (mouse) tag(document.elementFromPoint(mouse.x, mouse.y));
+  }
   function zoomAt(px, py, z) {
-    z = Math.max(minZoom, Math.min(maxZoom, z));
-    var before = scale(), after = base * z;
-    cam.x += (px - vw / 2) * (1 / before - 1 / after);
-    cam.y += (py - vh / 2) * (1 / before - 1 / after);
-    zoom = z;
+    z = clampZoom(z);
+    var d = 1 / scale() - 1 / (base * z), dx = (px - vw / 2) * d, dy = (py - vh / 2) * d;
+    cam.x += dx; cam.y += dy; mid.x += dx; mid.y += dy; aim.x += dx; aim.y += dy; zoom = z;
   }
   function zoomBy(f) {
-    var z = Math.max(minZoom, Math.min(maxZoom, (zoomGoal ? zoomGoal.z : zoom) * f));
-    if (calm) { zoomAt(vw / 2, vh / 2, z); draw(); return; }
-    zoomGoal = { x: vw / 2, y: vh / 2, z: z }; wake();
+    zoomGoal = { x: vw / 2, y: vh / 2, z: clampZoom((zoomGoal ? zoomGoal.z : zoom) * f) };
+    if (calm) { zoomAt(vw / 2, vh / 2, zoomGoal.z); zoomGoal = null; }
+    wake();
   }
   function explored() { hint.classList.add('is-done'); }
 
   // ---- drag, throw, pinch ----------------------------------------------------
-  var down = new Map(), moved = false, start, last = 0;
+  var down = new Map(), moved = false, start, last = 0, vel = { x: 0, y: 0 }, mouse = null;
   wall.addEventListener('dragstart', function (e) { e.preventDefault(); });
   wall.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (!down.size) { moved = false; start = { x: e.clientX, y: e.clientY }; }
     down.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    goal = zoomGoal = null; vel.x = vel.y = 0; last = e.timeStamp;
+    zoomGoal = null; aim.x = mid.x = cam.x; aim.y = mid.y = cam.y; vel.x = vel.y = 0; last = e.timeStamp;
   });
   window.addEventListener('pointermove', function (e) {
-    if (e.pointerType === 'mouse') point(e);
+    if (e.pointerType === 'mouse') { mouse = { x: e.clientX, y: e.clientY }; if (!moving) tag(e.target); }
     var p = down.get(e.pointerId);
     if (!p) return;
     if (!moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 6 && down.size < 2) return;
     if (!moved) { moved = true; wall.classList.add('is-dragging'); explored(); }
     var others = Array.from(down.entries()).filter(function (d) { return d[0] !== e.pointerId; });
+    var share = others.length ? 0.5 : 1;
     if (others.length) {
       var o = others[0][1];
       var was = Math.hypot(p.x - o.x, p.y - o.y), now = Math.hypot(e.clientX - o.x, e.clientY - o.y);
       if (was > 0) zoomAt((e.clientX + o.x) / 2, (e.clientY + o.y) / 2, zoom * now / was);
-      cam.x -= (e.clientX - p.x) / 2 / scale(); cam.y -= (e.clientY - p.y) / 2 / scale();
-    } else {
-      var dx = -(e.clientX - p.x) / scale(), dy = -(e.clientY - p.y) / scale();
-      var frames = Math.max(1, (e.timeStamp - last) / 16.7);
-      cam.x += dx; cam.y += dy;
-      vel.x = vel.x * 0.5 + dx / frames * 0.5; vel.y = vel.y * 0.5 + dy / frames * 0.5;
     }
+    var dx = -(e.clientX - p.x) * share / scale(), dy = -(e.clientY - p.y) * share / scale();
+    var ms = Math.max(1, e.timeStamp - last);
+    var mix = 1 - Math.exp(-ms / 40);
+    vel.x += (dx / ms - vel.x) * mix; vel.y += (dy / ms - vel.y) * mix;
+    aim.x += dx; aim.y += dy; ease = e.pointerType === 'mouse' ? 32 : 12;
     last = e.timeStamp; p.x = e.clientX; p.y = e.clientY;
     wake();
   });
@@ -140,7 +164,9 @@
     if (!down.delete(e.pointerId)) return;
     if (down.size) { vel.x = vel.y = 0; return; }
     wall.classList.remove('is-dragging');
-    if (calm || e.timeStamp - last > 80) vel.x = vel.y = 0;
+    if (!moved) return;
+    // Let go while moving and the wall glides on, easing to a stop.
+    if (!calm && e.timeStamp - last < 80) { ease = 85; aim.x += vel.x * 90; aim.y += vel.y * 90; }
     wake();
   }
   window.addEventListener('pointerup', release);
@@ -148,18 +174,22 @@
   wall.addEventListener('click', function (e) {
     if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; return; }
     var a = e.target.closest('.wall__piece');
-    if (a) a.firstElementChild.style.viewTransitionName = 'painting';
+    if (a) a.querySelector('.wall__img').style.viewTransitionName = 'painting';
   }, true);
   window.addEventListener('pageshow', function () {
-    pieces.forEach(function (p) { p.el.firstElementChild.style.viewTransitionName = ''; });
+    pieces.forEach(function (p) { p.el.querySelector('.wall__img').style.viewTransitionName = ''; });
   });
   wall.addEventListener('wheel', function (e) {
-    e.preventDefault(); goal = zoomGoal = null; vel.x = vel.y = 0; explored();
-    var unit = e.deltaMode === 1 ? 24 : 1;
-    if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, zoom * Math.exp(-e.deltaY * unit * 0.005));
-    else {
-      cam.x += (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * unit / scale();
-      cam.y += (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * unit / scale();
+    e.preventDefault(); explored();
+    var unit = e.deltaMode === 1 ? 33 : 1;
+    if (e.ctrlKey || e.metaKey) {
+      var z = (zoomGoal ? zoomGoal.z : zoom) * Math.exp(-Math.max(-60, Math.min(60, e.deltaY * unit)) * 0.006);
+      zoomGoal = { x: e.clientX, y: e.clientY, z: clampZoom(z) };
+    } else {
+      var sideways = e.shiftKey && !e.deltaX;
+      ease = 85;
+      aim.x += (sideways ? e.deltaY : e.deltaX) * unit / scale();
+      aim.y += (sideways ? 0 : e.deltaY) * unit / scale();
     }
     wake();
   }, { passive: false });
@@ -171,40 +201,45 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (dir) {
-      e.preventDefault(); explored(); vel.x = vel.y = 0;
-      var from = goal || cam, stride = 160 / scale();
-      go(from.x + dir[0] * stride, from.y + dir[1] * stride);
+      e.preventDefault(); explored(); ease = 85;
+      aim.x += dir[0] * 160 / scale(); aim.y += dir[1] * 160 / scale(); wake();
     } else if (e.key === '+' || e.key === '=') zoomBy(1.35);
     else if (e.key === '-') zoomBy(1 / 1.35);
   });
-  function go(x, y) {
-    if (calm) { cam.x = x; cam.y = y; draw(); } else { goal = { x: x, y: y }; wake(); }
-  }
   pieces.forEach(function (p) {
-    p.el.addEventListener('focus', function () { if (p.el.matches(':focus-visible')) go(p.x, p.y); });
+    p.el.addEventListener('focus', function () {
+      if (!p.el.matches(':focus-visible')) return;
+      ease = 110; aim.x = cam.x + wrap(p.x - cam.x, TW); aim.y = cam.y + wrap(p.y - cam.y, TH); wake();
+    });
   });
 
   // ---- name tag that follows the mouse --------------------------------------------
-  function point(e) {
-    var a = !down.size && e.target.closest ? e.target.closest('.wall__piece') : null;
+  var tagged = null, tagW = 0, tagH = 0;
+  function tag(el) {
+    var a = el && el.closest ? el.closest('.wall__piece') : null;
+    if (a && a !== tagged) {
+      label.textContent = a.dataset.title + ', ' + a.dataset.year;
+      tagW = label.offsetWidth; tagH = label.offsetHeight; tagged = a;
+    }
     label.classList.toggle('is-on', !!a);
-    if (!a) return;
-    label.textContent = a.dataset.title + ', ' + a.dataset.year;
-    var x = Math.min(e.clientX + 14, vw - label.offsetWidth - 8);
-    var y = Math.min(e.clientY + 20, vh - label.offsetHeight - 8);
-    label.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    if (a) label.style.transform = 'translate(' + Math.min(mouse.x + 14, vw - tagW - 8) + 'px,' +
+      Math.min(mouse.y + 20, vh - tagH - 8) + 'px)';
   }
 
   // ---- start ----------------------------------------------------------------------
   wall.classList.add('is-live');
-  measure(); draw();
+  measure(); lay(); draw();
   pieces.forEach(function (p) {
     var far = Math.hypot(wrap(p.x - cam.x, TW), wrap(p.y - cam.y, TH));
-    var img = p.el.firstElementChild;
-    img.style.transitionDelay = calm ? '0s' : Math.min(0.9, far / 260) + 's';
-    var show = function () { requestAnimationFrame(function () { p.el.classList.add('is-in'); }); };
-    if (img.complete) show(); else { img.addEventListener('load', show); img.addEventListener('error', show); }
-    img.addEventListener('transitionend', function () { img.style.transitionDelay = ''; }, { once: true });
+    var img = p.el.querySelector('.wall__img'), art = p.el.querySelector('.wall__art');
+    img.fetchPriority = far < 170 ? 'high' : 'low';
+    var show = function () {
+      art.style.transitionDelay = calm ? '0s' : Math.min(0.6, far / 400) + 's';
+      p.el.classList.add('is-in');
+      setTimeout(function () { art.style.transitionDelay = ''; }, 1400);
+    };
+    // Unpack each photo before showing it, so none has to be unpacked mid-scroll.
+    img.decode().then(show, show);
   });
-  window.addEventListener('resize', function () { measure(); draw(); });
+  window.addEventListener('resize', function () { measure(); lay(); draw(); });
 })();

@@ -377,7 +377,7 @@ body {
 }
 
 /* Without JavaScript the wall is a simple flowing gallery. */
-.wall {
+.wall__sheet {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -391,11 +391,23 @@ body {
   text-decoration: none;
 }
 
-.wall__piece img {
+.wall__art {
+  position: relative;
+  display: block;
+}
+
+.wall__img {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
-  filter: var(--hang);
+}
+
+/* Shadows are small ready-made images: live blur effects are what make a moving wall stutter. */
+.wall__shadow {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
 }
 
 .wall__caption {
@@ -408,9 +420,8 @@ body {
 .wall.is-live {
   position: fixed;
   inset: 0;
-  display: block;
-  padding: 0;
   overflow: clip;
+  contain: strict;
   background: var(--wall);
   cursor: grab;
   touch-action: none;
@@ -423,6 +434,18 @@ body {
   cursor: grabbing;
 }
 
+.is-live .wall__sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 0;
+  height: 0;
+  padding: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
 .is-live .wall__piece {
   position: absolute;
   top: 0;
@@ -431,15 +454,19 @@ body {
   -webkit-touch-callout: none;
 }
 
-.is-live .wall__piece img {
+.is-live .wall__art {
   height: 100%;
-  object-fit: cover;
   opacity: 0;
-  transform: scale(0.94);
-  transition: opacity 0.7s ease, transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform: scale(0.96);
+  transition: opacity 0.6s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.is-live .wall__piece.is-in img {
+.is-live .wall__img {
+  height: 100%;
+  object-fit: cover;
+}
+
+.is-live .wall__piece.is-in .wall__art {
   opacity: 1;
   transform: none;
 }
@@ -463,11 +490,11 @@ body {
 }
 
 @media (hover: hover) {
-  .is-live:not(.is-dragging) .wall__piece.is-in:hover {
+  .is-live:not(.is-moving) .wall__piece.is-in:hover {
     z-index: 2;
   }
 
-  .is-live:not(.is-dragging) .wall__piece.is-in:hover img {
+  .is-live:not(.is-moving) .wall__piece.is-in:hover .wall__art {
     transform: scale(1.05);
   }
 }
@@ -563,7 +590,10 @@ body {
 }
 
 .wall-hint {
-  margin-right: 0.6rem;
+  margin-right: 0.25rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  background: var(--wall);
   font-size: 0.8rem;
   transition: opacity 0.6s;
 }
@@ -600,7 +630,7 @@ body {
     navigation: none;
   }
 
-  .is-live .wall__piece img,
+  .is-live .wall__art,
   .paintings-grid__frame img {
     transition: none;
   }
