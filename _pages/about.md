@@ -1,7 +1,7 @@
 ---
 layout: single
 title: "Artist Biography"
-description: "Biography of painter Alexander (AJ) Escalante, whose work explores memory, cultural identity, and the intersection of figuration and abstraction."
+description: "Biography of painter Alexander (AJ) Escalante, whose large-scale oil paintings move between figuration and abstraction, beginning with the human body."
 permalink: /about/
 author_profile: false
 hide_pagination: true
