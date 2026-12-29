@@ -50,13 +50,13 @@ hide_pagination: true
 # Artist Biography
 {: .frozen-text }
 
-Alexander (AJ) Escalante (b. 2005) is a painter working between figuration and abstraction. His large-scale oil paintings begin with the human body, often drawn from his partner’s movement as a dancer, and break apart through layers of repeated marks. He pairs unexpected colors to build surfaces that are loud and full of movement, and he wants viewers to slow down and find their own way into the image.
+Alexander (AJ) Escalante (b. 2005) is a painter working between figuration and abstraction. His large-scale oil paintings begin with the human body, drawn from the Western canon and from images of his partner, a dancer and choreographer. As he layers paint and scrubs back through it, the figure breaks apart into color and gesture. He paints without his glasses, so forms blur when he steps back from the canvas. The paintings are loud, but they come from a need for quiet, and he leaves them unresolved so viewers can slow down and find their own meaning.
 {: .frozen-text }
 
-A current fourth-year student pursuing a double major in Art and Neuroscience at Connecticut College, Escalante is the 2026 recipient of the Marguerite Hanson Art Grant from Connecticut College. He was recently nominated for the Yale Norfolk Summer of Art 2026.
+Escalante is completing a double major in Studio Art and Neuroscience at Connecticut College, where he is researching how the two fields interact. In spring 2026, he studied at the Siena Art Institute and exhibited at the Palazzo delle Papesse in Siena. He also made a body of work for Illarion Gershkovich's ballet score "The Undertaker", which premiered at the Royal College of Music in London that March.
 {: .frozen-text }
 
-Escalante developed a body of work for the ballet score The Undertaker by Illarion Gershkovich, which premiered at the Royal College of Music in London in March 2026. He completed his semester abroad at the Siena Art Institute in spring 2026, furthering his engagement with material process and cross-cultural perspective.
+In 2026, he was Curatorial Director of _Thresholds_, an exhibition of Connecticut College student work at Hygienic Art Galleries in New London, which also included his own work. He received the Marguerite Hanson Art Grant in 2026 and the Salvator Stephen Figliomeni Memorial Art Award in 2025.
 {: .frozen-text }
 
 <script>
