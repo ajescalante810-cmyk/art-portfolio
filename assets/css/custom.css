@@ -304,6 +304,10 @@ body {
   padding: 0 0.5rem;
 }
 
+.page__footer-follow a {
+  padding-right: 0;
+}
+
 /* The site-wide font rule breaks this icon into an empty box. */
 .page__footer-follow i {
   display: none;
