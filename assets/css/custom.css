@@ -9,36 +9,6 @@ img {
   user-select: none;
 }
 
-#cookie-consent-banner {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 3000;
-  background: #000;
-  color: #fff;
-  padding: 0.75rem 1rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  font-size: 0.85rem;
-}
-
-#cookie-consent-banner span {
-  color: #fff;
-}
-
-#cookie-consent-accept {
-  background: #fff;
-  color: #000 !important;
-  border: none;
-  padding: 0.35rem 0.9rem;
-  cursor: pointer;
-  font-size: 0.85rem;
-}
-
 body.edit-mode .page__content > * {
   opacity: 1 !important;
   transform: none !important;
@@ -579,10 +549,6 @@ body {
   pointer-events: auto;
 }
 
-.layout--wall:has(#cookie-consent-banner) .wall-ui {
-  bottom: 3.75rem;
-}
-
 .wall-scale {
   font-size: 0.75rem;
   line-height: 1;
@@ -849,6 +815,15 @@ a.row:focus-visible {
 
 .newsletter-signup {
   max-width: 420px;
+}
+
+.ruled .row a {
+  color: var(--ink);
+}
+
+.page__content .newsletter-signup .newsletter-signup__note {
+  margin: 0.9rem 0 0;
+  font-size: 0.85rem;
 }
 
 .newsletter-signup form {

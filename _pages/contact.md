@@ -27,6 +27,7 @@ classes: ruled ruled--wide
     </div>
     <button type="submit" name="subscribe">Subscribe</button>
   </form>
+  <p class="newsletter-signup__note">Your email is only used for the newsletter. Unsubscribe any time. <a href="{{ '/privacy/' | relative_url }}">Privacy</a></p>
   </div>
   </div>
 </div>

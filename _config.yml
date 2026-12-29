@@ -14,6 +14,11 @@ social:
     - https://www.instagram.com/alexanderescalante.art
     - https://youtube.com/@alexanderescalanteart
 
+footer:
+  links:
+    - label: "Privacy"
+      url: /privacy/
+
 remote_theme: "mmistakes/minimal-mistakes@4.24.0"
 minimal_mistakes_skin: "default"
 
