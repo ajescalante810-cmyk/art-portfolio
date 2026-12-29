@@ -4,6 +4,7 @@
   var wall = document.getElementById('wall');
   if (!wall || !window.PointerEvent) return;
   var GAP = 9;            // smallest space allowed between two paintings, in inches
+  var EDGE = 48;          // room for shadows, so paintings wrap round fully out of sight
   var DEFAULT_LONG = 60;  // long side used when a piece has no "H x W inches" dimensions
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var label = document.getElementById('wall-label');
@@ -65,7 +66,7 @@
     vw = wall.clientWidth; vh = wall.clientHeight;
     base = Math.max(vw / 300, vh / 220);
     // Never zoom out so far that the same painting would be visible twice.
-    minZoom = Math.min(1, Math.max(vw / (TW - maxW), vh / (TH - maxH)) / base);
+    minZoom = Math.min(1, Math.max(vw / (TW - maxW - EDGE), vh / (TH - maxH - EDGE)) / base);
     zoom = clampZoom(zoom);
   }
   function lay() {

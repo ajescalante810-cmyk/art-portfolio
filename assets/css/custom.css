@@ -454,6 +454,14 @@ body {
   -webkit-touch-callout: none;
 }
 
+/* The theme animates every link and image. Here that would make paintings fly across the
+   screen whenever they wrap round to the far side of the wall. */
+.is-live .wall__piece,
+.is-live .wall__img,
+.is-live .wall__shadow {
+  transition: none;
+}
+
 .is-live .wall__art {
   height: 100%;
   opacity: 0;
