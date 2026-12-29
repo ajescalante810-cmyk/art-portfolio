@@ -1,0 +1,15 @@
+<header class="site-bar">
+  <a class="site-bar__name" href="{{ '/' | relative_url }}">{{ site.masthead_title | default: site.title }}</a>
+  <nav class="site-bar__nav" id="site-nav" aria-label="Main">
+    {%- for link in site.data.navigation.main -%}
+      {%- unless link.url == "/" -%}
+        <a class="pill" href="{{ link.url | relative_url }}">{{ link.title }}</a>
+      {%- endunless -%}
+    {%- endfor -%}
+  </nav>
+</header>
+<script>
+  document.querySelectorAll('.site-bar__nav a').forEach(function (a) {
+    if (location.pathname.indexOf(a.getAttribute('href')) === 0) a.setAttribute('aria-current', 'page');
+  });
+</script>

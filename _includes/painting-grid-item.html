@@ -1,13 +1,13 @@
+{%- assign slug = include.piece.path | split: '/' | last | remove: '.md' -%}
+{%- assign cut = site.data.wall[slug] -%}
 <a class="paintings-grid__item" href="{{ include.piece.url | relative_url }}">
-  <img src="{{ include.piece.header.teaser | relative_url }}" alt="{{ include.piece.title }}">
-  <div class="paintings-grid__overlay">
-    <div class="paintings-grid__title">{{ include.piece.title }}</div>
-    {% if include.piece.note %}
-      <div class="paintings-grid__note">{{ include.piece.note }}</div>
-    {% endif %}
-    <div class="paintings-grid__desc">
-      {{ include.piece.medium }}, {{ include.piece.dimensions }}<br>
-      {{ include.piece.price }}
-    </div>
-  </div>
+  <span class="paintings-grid__frame">
+    <img src="{% if cut %}{{ '/assets/wall/' | append: slug | append: '.webp' | relative_url }}{% else %}{{ include.piece.header.teaser | relative_url }}{% endif %}" alt="{{ include.piece.title | escape }}" loading="lazy"{% if cut %} width="{{ cut.w }}" height="{{ cut.h }}"{% endif %}>
+  </span>
+  <span class="paintings-grid__title">{{ include.piece.title }}</span>
+  {% if include.piece.note %}<span class="paintings-grid__note">{{ include.piece.note }}</span>{% endif %}
+  <span class="paintings-grid__desc">
+    {{ include.piece.medium }}, {{ include.piece.dimensions }}<br>
+    {{ include.piece.price }}
+  </span>
 </a>
