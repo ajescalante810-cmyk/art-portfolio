@@ -34,6 +34,7 @@ QUADS = {
     "soul-on-fire": norm(1652, 2254, [(109, 235), (1528, 240), (1506, 1930), (141, 1926)]),
     "tea-on-the-parents-bookshelf": norm(303, 300, rect(30, 30, 273, 270)),
     "three-wise-men": norm(305, 300, rect(50, 47, 259, 258)),
+    "traces-of-touch": norm(1764, 2084, [(206, 256), (1540, 248), (1517, 1777), (246, 1777)]),
     "until-the-day-is-night-and-night-becomes-the-day":
         norm(1823, 2016, [(57, 286), (1760, 287), (1723, 1734), (88, 1710)]),
     "we-all-fall-down": norm(278, 300, [(7, 22), (265, 25), (260, 278), (9, 273)]),
