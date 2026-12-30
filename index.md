@@ -1,5 +1,5 @@
 ---
 layout: wall
-title: Welcome
+title: "Alexander Escalante - Painter"
 author_profile: false
 ---

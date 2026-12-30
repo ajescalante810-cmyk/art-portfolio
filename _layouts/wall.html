@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="{{ site.locale | slice: 0,2 | default: "en" }}">
   <head>
-    {% include head.html %}
+    {%- comment %} The home title already has the name in it, so drop the one the theme adds. {% endcomment %}
+    {% capture head %}{% include head.html %}{% endcapture -%}
+    {%- assign doubled = page.title | append: ' - ' | append: site.title | append: '</title>' -%}
+    {%- assign single = page.title | append: '</title>' -%}
+    {{ head | replace: doubled, single }}
     {% include head/custom.html %}
   </head>
   <body class="layout--wall">
