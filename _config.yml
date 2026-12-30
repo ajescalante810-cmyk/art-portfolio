@@ -14,6 +14,10 @@ social:
     - https://www.instagram.com/alexanderescalante.art
     - https://youtube.com/@alexanderescalanteart
 
+# Hides the "Feed" link in the footer
+atom_feed:
+  hide: true
+
 footer:
   links:
     - label: "Privacy"
