@@ -75,9 +75,9 @@
     pieces.forEach(function (p) {
       p.el.style.width = p.w * laid + 'px'; p.el.style.height = p.h * laid + 'px'; p.kx = null;
     });
-    var feet = [1, 2, 3, 5, 10].filter(function (f) { return f * 12 * laid <= 130; }).pop() || 1;
-    ruler.lastElementChild.style.width = feet * 12 * laid + 'px';
-    ruler.firstElementChild.textContent = feet + ' ft';
+    // Always one foot, so the label reads the same on every screen; only the line's length changes.
+    ruler.lastElementChild.style.width = 12 * laid + 'px';
+    ruler.firstElementChild.textContent = '1 ft';
   }
   function draw() {
     var s = scale(), dpr = window.devicePixelRatio || 1;

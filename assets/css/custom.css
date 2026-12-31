@@ -598,6 +598,21 @@ body {
     bottom: 100%;
     margin: 0;
   }
+
+  /* Sits above the buttons, so its line has room to grow when zoomed in. */
+  .wall-scale {
+    position: absolute;
+    left: 1rem;
+    bottom: 100%;
+  }
+
+  .wall-ui > .pill {
+    grid-column: 2;
+  }
+
+  .wall-zoom {
+    grid-column: 3;
+  }
 }
 
 /* A clicked painting glides from the wall to its own page (where supported). */
